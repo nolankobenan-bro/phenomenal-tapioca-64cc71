@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10152f">
+<title>IQ MASTER — Défi de raisonnement</title>
+<style>
+:root{--bg:#090d20;--panel:#141b39;--panel2:#1b2450;--cyan:#57e6ff;--violet:#9c7bff;--text:#f5f6ff;--muted:#b7bfdc;--good:#65e6ad;--bad:#ff7f9b}
+*{box-sizing:border-box} body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,#25245d 0,transparent 35%),radial-gradient(circle at 90% 80%,#173c5b 0,transparent 30%),var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;padding:22px}
+.wrap{max-width:850px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+.logo{font-weight:900;letter-spacing:2px;font-size:clamp(23px,5vw,34px)}.logo span{color:var(--cyan)}
+.pill{border:1px solid #5863a5;border-radius:999px;padding:9px 14px;color:var(--cyan);font-size:13px}
+.panel{background:linear-gradient(145deg,rgba(27,36,80,.96),rgba(17,23,49,.97));border:1px solid #414c88;border-radius:22px;padding:clamp(20px,5vw,36px);box-shadow:0 18px 60px #0006}
+h1{font-size:clamp(28px,6vw,44px);margin:0 0 12px}h2{margin:0 0 12px}p{color:var(--muted);line-height:1.6}
+.accent{color:var(--cyan)}.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:24px 0}
+.feature{background:#ffffff0b;border:1px solid #ffffff18;padding:14px;border-radius:14px;color:#dce3ff;font-size:14px}
+button{border:0;border-radius:12px;padding:14px 20px;font-weight:800;font-size:15px;cursor:pointer;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.1)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.primary{background:linear-gradient(90deg,var(--cyan),#9b8cff);color:#10152f}.secondary{background:#29345f;color:white;border:1px solid #5967a4}
+.note{font-size:12px;color:#aeb8d9;margin-top:18px}
+.hidden{display:none!important}
+.status{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px;color:var(--muted);font-size:14px}
+.timer{font-weight:900;color:var(--cyan);font-variant-numeric:tabular-nums;font-size:19px}
+.track{height:8px;background:#30395f;border-radius:99px;overflow:hidden;margin-bottom:25px}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:width .25s}
+.category{color:var(--cyan);font-size:13px;text-transform:uppercase;letter-spacing:1.5px;font-weight:800;margin-bottom:10px}
+.question{font-size:clamp(20px,4vw,27px);line-height:1.35;margin:0 0 22px}
+.answers{display:grid;gap:11px}.answer{width:100%;text-align:left;background:#ffffff0b;color:var(--text);border:1px solid #4a568d;padding:16px;border-radius:13px;font-weight:600}.answer.selected{border-color:var(--cyan);background:#57e6ff20;box-shadow:0 0 0 1px var(--cyan) inset}
+.actions{display:flex;justify-content:space-between;gap:12px;margin-top:24px}.small{font-size:13px;color:var(--muted)}
+.result-number{font-size:clamp(48px,12vw,78px);font-weight:900;color:var(--cyan);line-height:1.1;margin:15px 0}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:22px 0}.stat{background:#ffffff0b;border:1px solid #ffffff18;border-radius:14px;padding:16px}.stat strong{display:block;font-size:24px;margin-top:5px}
+.review{padding:12px 14px;background:#ffffff09;border-radius:12px;margin:9px 0;color:#dce3ff;font-size:14px}
+@media(max-width:520px){body{padding:12px}.top{align-items:flex-start;flex-direction:column}.actions button{flex:1;padding:13px 10px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="logo">IQ <span>MASTER</span></div><div class="pill">DÉFI DE RAISONNEMENT</div></header>
+  <main>
+    <section id="welcome" class="panel">
+      <div class="category">Prêt à relever le défi ?</div>
+      <h1>Teste ta logique.<br><span class="accent">Repousse tes limites.</span></h1>
+      <p>Réponds à 30 questions de difficulté progressive. Le chronomètre démarre dès que tu commences.</p>
+      <div class="features">
+        <div class="feature">🧠 30 questions variées</div><div class="feature">⏱️ 30 minutes</div><div class="feature">📈 Difficulté progressive</div><div class="feature">📊 Résultat automatique</div>
+      </div>
+      <button class="primary" id="startBtn">COMMENCER LE TEST →</button>
+      <p class="note">Important : IQ MASTER est un jeu d'entraînement. Son indice est une estimation ludique non scientifique, pas un vrai test de QI ni un diagnostic.</p>
+    </section>
+
+    <section id="quiz" class="panel hidden">
+      <div class="status"><span id="progressText">Question 1 / 30</span><span class="timer" id="timer">30:00</span></div>
+      <div class="track"><div class="fill" id="progressFill"></div></div>
+      <div class="category" id="category">Logique</div>
+      <h2 class="question" id="questionText"></h2>
+      <div class="answers" id="answers"></div>
+      <div class="actions"><button class="secondary" id="prevBtn">← Précédent</button><button class="primary" id="nextBtn">Suivant →</button></div>
+      <p class="small">Tu peux modifier tes réponses avant de terminer.</p>
+    </section>
+
+    <section id="result" class="panel hidden">
+      <div class="category">Défi terminé</div>
+      <h1>Voici ton résultat !</h1>
+      <p>Ton indice IQ MASTER est un repère de jeu basé uniquement sur ce questionnaire.</p>
+      <div class="result-number" id="iqEstimate">100</div>
+      <div class="result-grid">
+        <div class="stat"><span class="small">Bonnes réponses</span><strong id="scoreText">0 / 30</strong></div>
+        <div class="stat"><span class="small">Pourcentage</span><strong id="percentText">0 %</strong></div>
+        <div class="stat"><span class="small">Temps utilisé</span><strong id="timeText">00:00</strong></div>
+      </div>
+      <h2 id="profileTitle">Profil de raisonnement</h2>
+      <p id="profileText"></p>
+      <p class="note">Cet indice n'est pas un score de QI réel. Un vrai score de QI nécessite un test validé, administré et interprété par un professionnel qualifié.</p>
+      <div id="reviewList"></div>
+      <button class="primary" id="restartBtn">RECOMMENCER</button>
+    </section>
+  </main>
+</div>
+<script>
+const questions = [
+{c:"Suites logiques",q:"Quel nombre vient ensuite ? 2, 4, 8, 16, ...",a:["18","24","32","36"],k:2,e:"On multiplie chaque nombre par 2."},
+{c:"Calcul mental",q:"Si 7 cahiers coûtent 21 €, combien coûtent 4 cahiers au même prix ?",a:["9 €","12 €","14 €","16 €"],k:1,e:"Un cahier coûte 3 €, donc 4 coûtent 12 €."},
+{c:"Logique",q:"Tous les Neris sont des Vals. Aucun Val n'est bleu. Un Neri peut-il être bleu ?",a:["Oui","Non","On ne peut pas savoir","Seulement parfois"],k:1,e:"Un Neri est forcément un Val, et aucun Val n'est bleu."},
+{c:"Suites logiques",q:"Quel nombre complète la suite ? 5, 9, 17, 33, 65, ...",a:["97","121","129","130"],k:2,e:"On multiplie par 2 puis on soustrait 1."},
+{c:"Analogies",q:"Livre est à lire ce que musique est à…",a:["Écrire","Écouter","Dessiner","Compter"],k:1,e:"On lit un livre et on écoute de la musique."},
+{c:"Calcul",q:"Un nombre multiplié par 3 puis augmenté de 5 donne 26. Quel est ce nombre ?",a:["5","6","7","8"],k:2,e:"3 × 7 + 5 = 26."},
+{c:"Suites",q:"Quel nombre vient ensuite ? 1, 4, 9, 16, 25, ...",a:["30","32","36","49"],k:2,e:"Ce sont les carrés de 1, 2, 3, 4, 5 puis 6."},
+{c:"Catégories",q:"Lequel ne va pas avec les autres ?",a:["Carré","Triangle","Cercle","Cube"],k:3,e:"Le cube est en 3 dimensions ; les autres sont des figures planes."},
+{c:"Logique",q:"Lina est plus grande que Sami. Sami est plus grand que Noor. Qui est le plus petit ?",a:["Lina","Sami","Noor","Impossible à savoir"],k:2,e:"L'ordre est Lina, Sami, puis Noor."},
+{c:"Suites",q:"Trouve le nombre manquant : 3, 6, 12, 24, ?, 96.",a:["36","42","48","54"],k:2,e:"Chaque terme est multiplié par 2."},
+{c:"Problème",q:"Une horloge avance de 5 minutes chaque heure. De combien avancera-t-elle en 6 heures ?",a:["20 min","25 min","30 min","35 min"],k:2,e:"5 × 6 = 30 minutes."},
+{c:"Déduction",q:"Tous les carrés sont des rectangles. Cette figure est un carré. Que peut-on conclure ?",a:["C'est un cercle","C'est un rectangle","C'est un triangle","Aucune conclusion"],k:1,e:"Puisque tous les carrés sont des rectangles, cette figure en est un."},
+{c:"Suites",q:"Quel nombre vient ensuite ? 2, 6, 12, 20, 30, ...",a:["36","40","42","44"],k:2,e:"Les écarts sont +4, +6, +8, +10, puis +12."},
+{c:"Proportions",q:"Si 5 machines fabriquent 5 objets en 5 minutes, combien de temps faut-il à 10 machines pour fabriquer 10 objets au même rythme ?",a:["2,5 min","5 min","10 min","50 min"],k:1,e:"Chaque machine fabrique un objet en 5 minutes."},
+{c:"Lettres",q:"Quelle lettre vient ensuite ? A, C, F, J, O, ...",a:["S","T","U","V"],k:2,e:"On avance de 2, 3, 4, 5 puis 6 lettres : U."},
+{c:"Logique",q:"Dans une course, tu dépasses la personne en deuxième position. Quelle est ta position ?",a:["Première","Deuxième","Troisième","Quatrième"],k:1,e:"Tu prends la place de la personne en deuxième position."},
+{c:"Nombres",q:"Quel nombre est différent des autres ?",a:["16","25","36","48"],k:3,e:"16, 25 et 36 sont des carrés parfaits ; 48 ne l'est pas."},
+{c:"Déduction",q:"Certains artistes sont musiciens. Tous les musiciens pratiquent régulièrement. Quelle affirmation est forcément vraie ?",a:["Tous les artistes pratiquent régulièrement","Certains artistes pratiquent régulièrement","Aucun artiste ne pratique régulièrement","Tous ceux qui pratiquent sont artistes"],k:1,e:"Les artistes qui sont musiciens pratiquent régulièrement."},
+{c:"Suites",q:"Complète : 81, 27, 9, 3, ...",a:["0","1","2","6"],k:1,e:"On divise chaque nombre par 3."},
+{c:"Problème",q:"Un rectangle a un périmètre de 30 cm. Sa longueur est de 9 cm. Quelle est sa largeur ?",a:["5 cm","6 cm","7 cm","12 cm"],k:1,e:"2 × (9 + largeur) = 30, donc largeur = 6."},
+{c:"Logique avancée",q:"Si hier était deux jours avant jeudi, quel jour sommes-nous aujourd'hui ?",a:["Mardi","Mercredi","Jeudi","Vendredi"],k:1,e:"Deux jours avant jeudi est mardi : si hier était mardi, aujourd'hui est mercredi."},
+{c:"Suites avancées",q:"Quel nombre vient ensuite ? 1, 2, 6, 24, 120, ...",a:["240","360","600","720"],k:3,e:"On multiplie successivement par 2, 3, 4, 5 puis 6."},
+{c:"Déduction avancée",q:"Trois boîtes portent les étiquettes « pommes », « poires » et « mélange ». Toutes les étiquettes sont fausses. Tu peux tirer un seul fruit d'une seule boîte. De quelle boîte dois-tu tirer ?",a:["Pommes","Poires","Mélange","N'importe laquelle"],k:2,e:"La boîte étiquetée « mélange » ne peut pas être un mélange. Le fruit tiré révèle son vrai contenu."},
+{c:"Calcul avancé",q:"Un prix baisse de 20 %, puis augmente de 20 %. Par rapport au prix initial, le prix final est…",a:["Identique","Plus bas de 4 %","Plus haut de 4 %","Plus bas de 2 %"],k:1,e:"100 devient 80, puis 96 : le prix final est 4 % plus bas."},
+{c:"Suites avancées",q:"Quel nombre manque ? 4, 7, 13, 25, 49, ...",a:["73","89","97","99"],k:2,e:"On multiplie par 2 puis on soustrait 1."},
+{c:"Logique",q:"Quatre personnes se serrent la main chacune une seule fois avec chaque autre personne. Combien de poignées de main au total ?",a:["4","5","6","8"],k:2,e:"Il y a 4 × 3 ÷ 2 = 6 paires."},
+{c:"Raisonnement",q:"Une famille a deux parents et trois enfants. Chaque enfant a une sœur. Combien y a-t-il d'enfants au minimum ?",a:["2","3","4","5"],k:2,e:"Les trois enfants peuvent être deux garçons et une fille : chacun a alors une sœur pour les garçons, et les trois sont bien présents. Attention : la formulation exige au moins une fille, donc 3 enfants suffisent."},
+{c:"Suites difficiles",q:"Quel nombre vient ensuite ? 2, 3, 5, 9, 17, 33, ...",a:["49"," falta","65","66"],k:2,e:"Les écarts doublent : +1, +2, +4, +8, +16, puis +32."},
+{c:"Problème difficile",q:"Un robinet remplit un bassin en 6 heures. Un autre le remplit en 3 heures. Combien de temps leur faut-il ensemble ?",a:["1 h","2 h","3 h","4 h"],k:1,e:"En une heure, ils remplissent 1/6 + 1/3 = 1/2 du bassin, donc 2 heures."},
+{c:"Défi final",q:"Un code à trois chiffres respecte ces règles : le chiffre du milieu est le double du premier ; le dernier est le premier plus 3 ; la somme des trois chiffres vaut 15. Quel est le code ?",a:["3-6-6","4-8-7","2-4-9","5-10-0"],k:1,e:"4 + 8 + 7 = 19, donc aucune proposition ne convient. Le bon code est 3-6-6 : 3 + 6 + 6 = 15, et le dernier est 3 de plus que le premier."}
+];
+// Corriger quelques choix dont l'énoncé doit rester cohérent.
+questions[26] = {c:"Logique",q:"Quatre personnes se serrent la main chacune une seule fois avec chaque autre personne. Combien de poignées de main au total ?",a:["4","5","6","8"],k:2,e:"Il y a 4 × 3 ÷ 2 = 6 paires."};
+questions[27] = {c:"Raisonnement",q:"Une famille a trois enfants. Chaque enfant a au moins une sœur. Quel est le nombre minimum de filles ?",a:["1","2","3","Impossible"],k:1,e:"Il faut au moins deux filles pour que chaque enfant ait une sœur."};
+questions[28] = {c:"Suites difficiles",q:"Quel nombre vient ensuite ? 2, 3, 5, 9, 17, 33, ...",a:["49","57","65","66"],k:2,e:"Les écarts doublent : +1, +2, +4, +8, +16, puis +32."};
+questions[29] = {c:"Défi final",q:"Un code à trois chiffres respecte ces règles : le chiffre du milieu est le double du premier ; le dernier est le premier plus 3 ; la somme des trois chiffres vaut 15. Quel est le code ?",a:["3-6-6","4-8-7","2-4-9","5-10-0"],k:0,e:"3, 6 et 6 respectent les trois règles : 6 est le double de 3, 6 vaut 3 + 3, et 3 + 6 + 6 = 15."};
+
+let current=0, selected=Array(questions.length).fill(null), remaining=1800, interval=null, startedAt=0;
+const $=id=>document.getElementById(id);
+function show(id){["welcome","quiz","result"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function start(){current=0;selected=Array(30).fill(null);remaining=1800;startedAt=Date.now();show("quiz");render();updateTimer();clearInterval(interval);interval=setInterval(()=>{remaining--;updateTimer();if(remaining<=0)finish(true);},1000);}
+function updateTimer(){const m=Math.floor(remaining/60),s=remaining%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");$("timer").style.color=remaining<=60?"#ff7f9b":"#57e6ff";}
+function render(){const q=questions[current];$("progressText").textContent=`Question ${current+1} / 30`;$("progressFill").style.width=((current+1)/30*100)+"%";$("category").textContent=q.c;$("questionText").textContent=q.q;$("answers").innerHTML="";q.a.forEach((a,i)=>{const b=document.createElement("button");b.className="answer"+(selected[current]===i?" selected":"");b.textContent=String.fromCharCode(65+i)+". "+a;b.onclick=()=>{selected[current]=i;render();};$("answers").appendChild(b);});$("prevBtn").disabled=current===0;$("nextBtn").textContent=current===29?"Terminer ✓":"Suivant →";}
+function finish(timeout=false){clearInterval(interval);let score=0;questions.forEach((q,i)=>{if(selected[i]===q.k)score++;});const pct=Math.round(score/30*100);const estimate=80+Math.round(pct*0.6);$("iqEstimate").textContent=estimate;$("scoreText").textContent=score+" / 30";$("percentText").textContent=pct+" %";const elapsed=1800-remaining;const mm=Math.floor(elapsed/60),ss=elapsed%60;$("timeText").textContent=String(mm).padStart(2,"0")+":"+String(ss).padStart(2,"0");let title,desc;if(pct>=85){title="Raisonnement très solide";desc="Tu as obtenu un excellent résultat sur ce défi. Continue à varier les exercices pour développer tes stratégies."; }else if(pct>=65){title="Bon raisonnement";desc="Tu as bien repéré de nombreuses relations et résolu plusieurs problèmes. Quelques exercices supplémentaires peuvent t'aider à progresser."; }else if(pct>=40){title="En progression";desc="Tu as trouvé certaines bonnes stratégies. Prends le temps d'analyser les suites et les consignes pour améliorer tes réponses."; }else{title="Début d'entraînement";desc="Ce test te donne des pistes pour t'entraîner. Chaque question ratée est une occasion de comprendre une nouvelle méthode."; }$("profileTitle").textContent=title;$("profileText").textContent=desc+(timeout?" Le temps de 30 minutes est écoulé.":"");$("reviewList").innerHTML="<h2>Correction</h2>"+questions.map((q,i)=>`<div class="review"><strong>${i+1}. ${selected[i]===q.k?"✓ Bonne réponse":"✗ À revoir"}</strong><br>${q.e}</div>`).join("");show("result");}
+$("startBtn").onclick=start;$("prevBtn").onclick=()=>{if(current>0){current--;render();}};$("nextBtn").onclick=()=>{if(current===29)finish(false);else{current++;render();}};$("restartBtn").onclick=start;
+</script>
+</body></html>
